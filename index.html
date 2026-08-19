@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="_ds/broadsheet-2fcd314e-f52d-412e-8fc0-da0456482ad1/styles.css">
+<script src="_ds/broadsheet-2fcd314e-f52d-412e-8fc0-da0456482ad1/_ds_bundle.js"></script>
+<script src="books-data.js"></script>
+<style>
+  html{scroll-behavior:smooth}
+  body{font-size:16px}
+  @keyframes ygFade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes ygPop{from{opacity:0;transform:scale(0.96) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+  @keyframes ygBack{from{opacity:0}to{opacity:1}}
+  .yg-card{animation:ygFade .35s ease both}
+  ::-webkit-scrollbar{width:12px;height:12px}
+  ::-webkit-scrollbar-thumb{background:var(--color-neutral-400);border-radius:6px;border:3px solid var(--color-bg)}
+</style>
+</helmet>
+
+<div style="min-height:100vh;padding-bottom:60px;">
+
+  <header style="max-width:1180px;margin:0 auto;padding:24px 18px 0;">
+    <div style="height:6px;background:var(--color-text);"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;padding:9px 2px;color:color-mix(in srgb,var(--color-text) 62%,transparent);">
+      <span>桃園市立楊梅高級中等學校　圖書館</span>
+      <span>New Arrivals · 2026</span>
+    </div>
+    <div style="height:1px;background:var(--color-text);"></div>
+    <h1 style="text-align:center;font-size:clamp(32px,6.4vw,66px);margin:20px 0 8px;letter-spacing:0.01em;line-height:1.05;">楊梅高中<span style="color:var(--color-accent-2)">2026</span>年新書展</h1>
+    <p style="text-align:center;font-size:clamp(15px,1.6vw,18px);margin:0 auto 16px;max-width:640px;color:color-mix(in srgb,var(--color-text) 66%,transparent);text-wrap:pretty;">全新入館 {{total}} 冊好書 · 九大主題分類 · 搜尋、瀏覽、探索屬於你的下一本書</p>
+    <div style="display:flex;height:10px;border-radius:2px;overflow:hidden;margin:0 0 4px;">
+      <sc-for list="{{ colorBar }}" as="seg" hint-placeholder-count="9">
+        <div title="{{ seg.name }}" data-key="{{ seg.key }}" onClick="{{ setCat }}" style="{{ seg.barStyle }}" style-hover="flex:1.4"></div>
+      </sc-for>
+    </div>
+    <div style="height:4px;background:var(--color-text);margin-top:10px;"></div>
+    <div style="height:1px;background:var(--color-text);margin-top:3px;"></div>
+  </header>
+
+  <section style="max-width:1180px;margin:0 auto;padding:22px 18px 6px;position:sticky;top:0;z-index:30;background:linear-gradient(var(--color-bg) 78%,transparent);">
+    <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;">
+      <div style="flex:1;min-width:230px;position:relative;">
+        <svg viewBox="0 0 24 24" width="20" height="20" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5;pointer-events:none;"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><line x1="15.5" y1="15.5" x2="21" y2="21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input class="input" value="{{ query }}" onInput="{{ onSearch }}" placeholder="搜尋書名、作者、出版社或 ISBN…" aria-label="搜尋書籍" style="min-height:46px;font-size:16px;padding-left:40px;padding-right:40px;" />
+        <sc-if value="{{ query }}" hint-placeholder-val="">
+          <button onClick="{{ clearSearch }}" aria-label="清除搜尋" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:30px;height:30px;border:none;background:transparent;cursor:pointer;font-size:20px;line-height:1;color:color-mix(in srgb,var(--color-text) 55%,transparent);border-radius:50%;" style-hover="background:color-mix(in srgb,var(--color-text) 10%,transparent)">×</button>
+        </sc-if>
+      </div>
+      <div style="display:flex;gap:10px;align-items:flex-end;">
+        <label style="display:flex;flex-direction:column;gap:4px;font-size:12px;color:color-mix(in srgb,var(--color-text) 62%,transparent);">排序
+          <select class="input" value="{{ sort }}" onChange="{{ setSort }}" style="min-height:46px;font-size:15px;min-width:120px;cursor:pointer;">
+            <option value="id">登錄號</option>
+            <option value="title">書名</option>
+            <option value="author">作者</option>
+            <option value="year">出版年（新→舊）</option>
+          </select>
+        </label>
+        <button onClick="{{ toggleSound }}" title="{{ soundLabel }}" aria-label="{{ soundLabel }}" style="min-height:46px;min-width:46px;border:1px solid var(--color-divider);border-radius:var(--radius-md);background:var(--color-surface);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--color-text);" style-hover="border-color:var(--color-accent)">
+          <span style="{{ soundIconStyle }}">
+            <svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><g style="{{ soundWaveStyle }}"><path d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g><g style="{{ soundMuteStyle }}"><line x1="16" y1="9" x2="22" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="22" y1="9" x2="16" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></g></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;">
+      <sc-for list="{{ chips }}" as="c" hint-placeholder-count="10">
+        <button data-key="{{ c.key }}" onClick="{{ setCat }}" onMouseEnter="{{ onHover }}" style="{{ c.style }}" style-hover="{{ c.hoverStyle }}">
+          <span style="{{ c.dotStyle }}"></span>{{ c.name }}<span style="opacity:.66;font-size:12px;font-weight:400;">{{ c.count }}</span>
+        </button>
+      </sc-for>
+    </div>
+
+    <div style="margin-top:12px;font-size:13px;color:color-mix(in srgb,var(--color-text) 58%,transparent);letter-spacing:0.02em;">
+符合 <strong style="color:var(--color-text);font-size:15px;">{{ count }}</strong> 冊　·　全館共 {{ total }} 冊新書
+    </div>
+  </section>
+
+  <main style="max-width:1180px;margin:0 auto;padding:16px 18px 0;">
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ true }}">
+      <div style="text-align:center;padding:80px 0;font-size:18px;color:color-mix(in srgb,var(--color-text) 55%,transparent);">正在整理書架…</div>
+    </sc-if>
+
+    <sc-if value="{{ hasResults }}" hint-placeholder-val="">
+      <div style="{{ gridStyle }}">
+        <sc-for list="{{ visible }}" as="b" hint-placeholder-count="12">
+          <div class="yg-card" data-id="{{ b.id }}" onClick="{{ openBook }}" tabindex="0" role="button" style="cursor:pointer;display:flex;flex-direction:column;gap:9px;transition:transform .18s ease;" style-hover="transform:translateY(-5px)">
+            <div style="{{ b.coverStyle }}">
+              <div style="position:absolute;left:0;top:0;bottom:0;width:9px;background:rgba(0,0,0,0.24);"></div>
+              <div style="position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,0.16) 1px,transparent 1.4px);background-size:11px 11px;pointer-events:none;"></div>
+              <div style="position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:6px;">
+                <span style="font-size:11px;letter-spacing:0.12em;font-weight:600;color:rgba(255,255,255,0.94);">{{ b.cat }}</span>
+                <span style="font-size:10px;font-weight:600;color:rgba(255,255,255,0.82);background:rgba(0,0,0,0.2);padding:2px 6px;border-radius:20px;">{{ b.cls }}</span>
+              </div>
+              <div style="position:relative;font-family:var(--font-heading);font-weight:600;font-size:clamp(16px,2.1vw,19px);line-height:1.24;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,0.32);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;">{{ b.title }}</div>
+              <div style="position:relative;font-size:12.5px;color:rgba(255,255,255,0.94);text-shadow:0 1px 2px rgba(0,0,0,0.25);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ b.author }}</div>
+            </div>
+            <div style="font-size:12.5px;color:color-mix(in srgb,var(--color-text) 58%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px;">{{ b.publisher }}　·　{{ b.year }}</div>
+          </div>
+        </sc-for>
+      </div>
+      <sc-if value="{{ hasMore }}" hint-placeholder-val="">
+        <div style="text-align:center;padding:14px 0 30px;">
+          <button class="btn btn-primary" onClick="{{ loadMore }}" style="font-size:16px;padding:12px 28px;">顯示更多（尚有 {{ remaining }} 冊）</button>
+        </div>
+      </sc-if>
+    </sc-if>
+
+    <sc-if value="{{ noResults }}" hint-placeholder-val="">
+      <div style="text-align:center;padding:70px 20px;">
+        <div style="font-size:44px;margin-bottom:8px;">📚</div>
+        <h3 style="margin:0 0 6px;">找不到符合的書籍</h3>
+        <p style="color:color-mix(in srgb,var(--color-text) 60%,transparent);margin:0 0 18px;">試試其他關鍵字，或清除目前的篩選條件。</p>
+        <button class="btn btn-primary" onClick="{{ clearAll }}" style="font-size:15px;">清除所有篩選</button>
+      </div>
+    </sc-if>
+  </main>
+</div>
+
+<sc-if value="{{ selected }}" hint-placeholder-val="">
+  <div onClick="{{ closeModal }}" style="position:fixed;inset:0;z-index:100;background:color-mix(in srgb,var(--color-neutral-900) 58%,transparent);display:flex;align-items:center;justify-content:center;padding:20px;animation:ygBack .2s ease both;">
+    <div onClick="{{ stop }}" style="width:min(760px,100%);max-height:90vh;overflow:auto;background:var(--color-surface);border-radius:var(--radius-lg);box-shadow:var(--shadow-lg);animation:ygPop .28s cubic-bezier(.2,.9,.3,1) both;">
+      <div style="display:grid;grid-template-columns:{{ modalCols }};gap:0;">
+        <div style="{{ selected.coverStyle }} min-height:280px;border-radius:0;">
+          <div style="position:absolute;left:0;top:0;bottom:0;width:12px;background:rgba(0,0,0,0.24);"></div>
+          <div style="position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,0.16) 1px,transparent 1.4px);background-size:13px 13px;pointer-events:none;"></div>
+          <div style="position:relative;font-size:12px;letter-spacing:0.14em;font-weight:600;color:rgba(255,255,255,0.92);">{{ selected.cat }}</div>
+          <div style="position:relative;font-family:var(--font-heading);font-weight:600;font-size:clamp(22px,3.4vw,30px);line-height:1.2;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,0.34);">{{ selected.title }}</div>
+          <div style="position:relative;font-size:15px;color:rgba(255,255,255,0.94);text-shadow:0 1px 3px rgba(0,0,0,0.28);">{{ selected.author }}</div>
+        </div>
+        <div style="padding:24px 26px;position:relative;">
+          <button onClick="{{ closeModal }}" aria-label="關閉" style="position:absolute;right:12px;top:12px;width:38px;height:38px;border:none;background:transparent;cursor:pointer;font-size:26px;line-height:1;color:color-mix(in srgb,var(--color-text) 60%,transparent);border-radius:50%;" style-hover="background:color-mix(in srgb,var(--color-text) 10%,transparent)">×</button>
+          <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-accent);margin-bottom:4px;">書目資料</div>
+          <h2 style="font-size:clamp(20px,3vw,26px);margin:0 0 4px;line-height:1.2;padding-right:36px;">{{ selected.title }}</h2>
+          <p style="font-size:16px;margin:0 0 18px;color:color-mix(in srgb,var(--color-text) 72%,transparent);">{{ selected.author }}</p>
+          <dl style="display:grid;grid-template-columns:auto 1fr;gap:10px 18px;margin:0;font-size:15px;">
+            <dt style="color:color-mix(in srgb,var(--color-text) 55%,transparent);">主題分類</dt><dd style="margin:0;"><span style="{{ selected.pillStyle }}">{{ selected.cat }}</span></dd>
+            <dt style="color:color-mix(in srgb,var(--color-text) 55%,transparent);">出版社</dt><dd style="margin:0;">{{ selected.publisher }}</dd>
+            <dt style="color:color-mix(in srgb,var(--color-text) 55%,transparent);">出版年</dt><dd style="margin:0;">{{ selected.year }} 年</dd>
+            <dt style="color:color-mix(in srgb,var(--color-text) 55%,transparent);">分類號</dt><dd style="margin:0;font-variant-numeric:tabular-nums;">{{ selected.cls }}</dd>
+            <dt style="color:color-mix(in srgb,var(--color-text) 55%,transparent);">ISBN</dt><dd style="margin:0;font-variant-numeric:tabular-nums;">{{ selected.isbn }}</dd>
+            <dt style="color:color-mix(in srgb,var(--color-text) 55%,transparent);">登錄號</dt><dd style="margin:0;font-variant-numeric:tabular-nums;">{{ selected.id }}</dd>
+          </dl>
+          <div style="margin-top:22px;padding-top:16px;border-top:1px solid var(--color-divider);font-size:14px;color:color-mix(in srgb,var(--color-text) 62%,transparent);">
+            憑學生證即可至圖書館櫃檯借閱。可依<strong style="color:var(--color-text);">分類號 {{ selected.cls }}</strong> 於書架上尋找本書。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:&quot;100%&quot;,&quot;height&quot;:720},&quot;coverTreatment&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;漸層&quot;,&quot;options&quot;:[&quot;漸層&quot;,&quot;純色&quot;,&quot;斜紋&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;書封樣式&quot;},&quot;density&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;寬鬆&quot;,&quot;options&quot;:[&quot;寬鬆&quot;,&quot;緊湊&quot;],&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;版面&quot;}}">
+class Component extends DCLogic {
+  state = { books: [], query: '', activeCat: 'all', sort: 'id', selected: null, soundOn: true, limit: 48 };
+  PAGE = 48;
+
+  componentDidMount() {
+    const load = () => {
+      if (window.BOOKS && window.BOOKS.length) this.setState({ books: window.BOOKS });
+      else setTimeout(load, 60);
+    };
+    load();
+    this._key = (e) => { if (e.key === 'Escape' && this.state.selected) this.closeModal(); };
+    window.addEventListener('keydown', this._key);
+  }
+  componentWillUnmount() { window.removeEventListener('keydown', this._key); }
+
+  CATC() {
+    return { '0':'#4f6bd6','1':'#7b46d6','2':'#e0a100','3':'#0e9bb0','4':'#1a9e57','5':'#d6006c','6':'#c53a2b','7':'#ea6a1c','8':'#2f74e0','9':'#b02a8f' };
+  }
+  shade(hex, amt) {
+    let h = hex.replace('#',''); if (h.length===3) h = h.split('').map(c=>c+c).join('');
+    let r=parseInt(h.slice(0,2),16), g=parseInt(h.slice(2,4),16), b=parseInt(h.slice(4,6),16);
+    const cl=(x)=>Math.max(0,Math.min(255,x+amt));
+    return '#'+[cl(r),cl(g),cl(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  }
+  cover(b, pad) {
+    const c = this.CATC()[b.catKey] || '#4f6bd6';
+    const treat = this.props.coverTreatment || '漸層';
+    const angle = [135,118,158,108][(parseInt(b.id.slice(-1))||0)%4];
+    let bg;
+    if (treat === '純色') bg = `background:${c};`;
+    else if (treat === '斜紋') bg = `background:${c};background-image:repeating-linear-gradient(${angle}deg,rgba(255,255,255,0.08) 0 14px,transparent 14px 28px);`;
+    else bg = `background:linear-gradient(${angle}deg,${this.shade(c,26)},${this.shade(c,-30)});`;
+    return { color: c, coverStyle: `${bg}position:relative;overflow:hidden;aspect-ratio:3/4;border-radius:3px;box-shadow:var(--shadow-md);display:flex;flex-direction:column;justify-content:space-between;padding:${pad};` };
+  }
+
+  ac() {
+    if (!this._ac) { try { this._ac = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){} }
+    if (this._ac && this._ac.state==='suspended') this._ac.resume();
+    return this._ac;
+  }
+  tone(freq, dur, type, vol, delay) {
+    const ac = this.ac(); if (!ac) return;
+    const t = ac.currentTime + (delay||0);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type||'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t+0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+    o.connect(g).connect(ac.destination);
+    o.start(t); o.stop(t+dur+0.03);
+  }
+  play(kind) {
+    if (!this.state.soundOn) return;
+    if (kind==='hover') this.tone(1560,0.05,'sine',0.035);
+    else if (kind==='click') this.tone(560,0.09,'triangle',0.11);
+    else if (kind==='filter') { this.tone(680,0.08,'square',0.07); this.tone(940,0.09,'square',0.045,0.03); }
+    else if (kind==='open') { this.tone(523.25,0.13,'sine',0.13); this.tone(783.99,0.2,'sine',0.11,0.08); }
+    else if (kind==='close') { this.tone(494,0.1,'sine',0.09); this.tone(330,0.15,'sine',0.08,0.05); }
+    else if (kind==='toggle') this.tone(880,0.11,'triangle',0.12);
+  }
+
+  onSearch = (e) => this.setState({ query: e.target.value, limit: this.PAGE });
+  clearSearch = (e) => { e.stopPropagation(); this.play('click'); this.setState({ query: '', limit: this.PAGE }); };
+  setSort = (e) => { this.play('click'); this.setState({ sort: e.target.value, limit: this.PAGE }); };
+  setCat = (e) => { const k = e.currentTarget.dataset.key; this.play('filter'); this.setState({ activeCat: k, limit: this.PAGE }); };
+  loadMore = () => { this.play('click'); this.setState(s => ({ limit: s.limit + this.PAGE })); };
+  onHover = () => this.play('hover');
+  openBook = (e) => { const id = e.currentTarget.dataset.id; const b = this.state.books.find(x=>x.id===id); if (b) { this.play('open'); this.setState({ selected: b }); } };
+  closeModal = () => { this.play('close'); this.setState({ selected: null }); };
+  stop = (e) => e.stopPropagation();
+  toggleSound = () => { const on = !this.state.soundOn; this.setState({ soundOn: on }); if (on) { this._ac=null; this.tone(880,0.11,'triangle',0.12); } };
+  clearAll = () => { this.play('click'); this.setState({ query: '', activeCat: 'all', limit: this.PAGE }); };
+
+  renderVals() {
+    const { books, query, activeCat, sort, selected, soundOn, limit } = this.state;
+    const CATC = this.CATC();
+    const names = window.CAT_NAMES || {};
+    const q = query.trim().toLowerCase();
+
+    let list = books.filter(b => activeCat==='all' || b.catKey===activeCat);
+    if (q) list = list.filter(b => (b.title+' '+b.author+' '+b.publisher+' '+b.isbn+' '+b.id+' '+b.cls).toLowerCase().includes(q));
+    const coll = new Intl.Collator('zh-Hant', { numeric:true });
+    list = list.slice().sort((a,b) => {
+      if (sort==='title') return coll.compare(a.title, b.title);
+      if (sort==='author') return coll.compare(a.author, b.author);
+      if (sort==='year') return (b.year||'').localeCompare(a.year||'') || a.id.localeCompare(b.id);
+      return a.id.localeCompare(b.id);
+    });
+
+    const total = list.length;
+    const shown = list.slice(0, limit);
+    const visible = shown.map(b => ({ ...b, ...this.cover(b, '14px 14px 14px 20px') }));
+    const remaining = Math.max(0, total - shown.length);
+
+    const catCounts = {};
+    for (const b of books) catCounts[b.catKey] = (catCounts[b.catKey]||0)+1;
+    const keys = Object.keys(catCounts).sort();
+    const mkChip = (key, name, count, color, active) => {
+      const base = 'display:inline-flex;align-items:center;gap:7px;font-family:var(--font-heading);font-weight:600;font-size:15px;padding:8px 15px;border-radius:22px;cursor:pointer;transition:all .15s ease;border:1.5px solid '+color+';';
+      const dot = `display:inline-block;width:10px;height:10px;border-radius:50%;background:${active?'#fff':color};`;
+      return {
+        key, name, count, dotStyle: dot,
+        style: base + (active ? `background:${color};color:#fff;` : `background:transparent;color:var(--color-text);`),
+        hoverStyle: active ? '' : `background:color-mix(in srgb,${color} 14%,transparent)`
+      };
+    };
+    const chips = [ mkChip('all','全部',books.length,'#201e1d',activeCat==='all') ]
+      .concat(keys.map(k => mkChip(k, names[k]||k, catCounts[k], CATC[k]||'#4f6bd6', activeCat===k)));
+
+    const colorBar = keys.map(k => ({
+      key: k, name: (names[k]||k)+'（'+catCounts[k]+'）',
+      barStyle: `flex:1;background:${CATC[k]||'#4f6bd6'};cursor:pointer;transition:flex .2s ease;`
+    }));
+
+    const density = this.props.density || '寬鬆';
+    const minw = density==='緊湊' ? 138 : 172;
+    const gridStyle = `display:grid;grid-template-columns:repeat(auto-fill,minmax(${minw}px,1fr));gap:clamp(14px,2vw,26px);padding-bottom:20px;`;
+
+    let sel = null;
+    if (selected) {
+      const cv = this.cover(selected, '22px 24px 22px 30px');
+      sel = { ...selected, coverStyle: cv.coverStyle,
+        pillStyle: `display:inline-flex;align-items:center;padding:3px 12px;border-radius:20px;font-size:13px;font-weight:600;color:#fff;background:${cv.color};` };
+    }
+
+    return {
+      visible, chips, colorBar, gridStyle,
+      count: total, total: books.length,
+      hasMore: remaining>0, remaining, loadMore: this.loadMore,
+      query, sort, soundOn, selected: sel,
+      loading: books.length===0,
+      hasResults: books.length>0 && total>0,
+      noResults: books.length>0 && total===0,
+      modalCols: (typeof window!=='undefined' && window.innerWidth<640) ? '1fr' : '260px 1fr',
+      soundLabel: soundOn ? '音效：開（點擊關閉）' : '音效：關（點擊開啟）',
+      soundIconStyle: `display:inline-flex;color:${soundOn?'var(--color-accent)':'color-mix(in srgb,var(--color-text) 45%,transparent)'};`,
+      soundWaveStyle: soundOn ? 'display:inline' : 'display:none',
+      soundMuteStyle: soundOn ? 'display:none' : 'display:inline',
+      onSearch: this.onSearch, clearSearch: this.clearSearch, setSort: this.setSort,
+      setCat: this.setCat, onHover: this.onHover, openBook: this.openBook,
+      closeModal: this.closeModal, stop: this.stop, toggleSound: this.toggleSound, clearAll: this.clearAll
+    };
+  }
+}
+</script>
+</body>
+</html>
